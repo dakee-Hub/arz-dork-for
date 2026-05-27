@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arizona RP Dork — Заявки</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --surface: #111218;
+    --surface2: #16181f;
+    --border: #1e2130;
+    --accent: #e8a020;
+    --accent2: #f0c050;
+    --red: #c0392b;
+    --green: #27ae60;
+    --blue: #2980b9;
+    --purple: #8e44ad;
+    --text: #d4d8e8;
+    --text-dim: #6b7294;
+    --text-muted: #3a3f58;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Exo 2',sans-serif; min-height:100vh; overflow-x:hidden; }
+  body::before {
+    content:''; position:fixed; inset:0;
+    background-image: linear-gradient(rgba(232,160,32,0.03) 1px,transparent 1px), linear-gradient(90deg,rgba(232,160,32,0.03) 1px,transparent 1px);
+    background-size:40px 40px; pointer-events:none; z-index:0;
+  }
+
+  /* HEADER */
+  header {
+    position:sticky; top:0; z-index:100;
+    background:rgba(10,11,15,0.97); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 2rem; height:62px;
+  }
+  .logo { display:flex; align-items:center; gap:12px; font-family:'Rajdhani',sans-serif; font-size:1.35rem; font-weight:700; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+  .logo-badge { width:36px; height:36px; background:linear-gradient(135deg,var(--accent),var(--accent2)); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:0.9rem; color:#000; font-weight:900; }
+  .logo-sub { font-size:0.65rem; color:var(--text-dim); letter-spacing:3px; font-weight:400; margin-left:2px; }
+  .server-status { display:none; }
+  .dot { display:none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* TABS */
+  .tabs-nav {
+    position:relative; z-index:1;
+    display:flex; justify-content:center; gap:12px;
+    padding:40px 2rem 0;
+  }
+  .tab-btn {
+    font-family:'Rajdhani',sans-serif; font-size:1rem; font-weight:700;
+    letter-spacing:1.5px; text-transform:uppercase;
+    padding:10px 28px; border-radius:10px; cursor:pointer;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--text-dim); transition:all 0.2s;
+  }
+  .tab-btn:hover { border-color:rgba(232,160,32,0.4); color:var(--text); }
+  .tab-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(232,160,32,0.08); box-shadow:0 0 16px rgba(232,160,32,0.15); }
+  .tab-btn.leader-tab.active { border-color:var(--purple); color:var(--purple); background:rgba(142,68,173,0.08); box-shadow:0 0 16px rgba(142,68,173,0.15); }
+
+  /* HERO */
+  .hero { position:relative; z-index:1; text-align:center; padding:40px 2rem 36px; }
+  .hero-tag { display:inline-block; border:1px solid var(--accent); color:var(--accent); font-size:0.72rem; letter-spacing:3px; text-transform:uppercase; padding:5px 16px; border-radius:20px; margin-bottom:18px; background:rgba(232,160,32,0.05); }
+  .hero-tag.leader { border-color:var(--purple); color:var(--purple); background:rgba(142,68,173,0.05); }
+  .hero h1 { font-family:'Rajdhani',sans-serif; font-size:clamp(2rem,5vw,3.4rem); font-weight:700; line-height:1.1; letter-spacing:1px; margin-bottom:12px; }
+  .hero h1 span.g1 { background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero h1 span.g2 { background:linear-gradient(135deg,#a855f7,#ec4899); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero p { color:var(--text-dim); font-size:0.95rem; max-width:500px; margin:0 auto; line-height:1.7; }
+
+  /* REQ CARDS */
+  .requirements { position:relative; z-index:1; max-width:860px; margin:0 auto 40px; padding:0 2rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+  .req-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:10px; transition:border-color 0.2s; }
+  .req-card:hover { border-color:rgba(232,160,32,0.3); }
+  .req-icon { font-size:1.3rem; }
+  .req-text { font-size:0.8rem; color:var(--text-dim); }
+  .req-text strong { display:block; color:var(--text); font-size:0.85rem; margin-bottom:1px; }
+
+  /* FORM */
+  .form-section { position:relative; z-index:1; max-width:720px; margin:0 auto 80px; padding:0 2rem; }
+  .form-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:36px; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+  .form-title { font-family:'Rajdhani',sans-serif; font-size:1.4rem; font-weight:700; letter-spacing:1px; margin-bottom:26px; padding-bottom:16px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+  .form-title::before { content:''; width:4px; height:22px; background:linear-gradient(180deg,var(--accent),var(--accent2)); border-radius:2px; }
+  .form-title.leader::before { background:linear-gradient(180deg,#a855f7,#ec4899); }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-full { grid-column:1/-1; }
+  .field { display:flex; flex-direction:column; gap:7px; }
+  label { font-size:0.76rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); font-weight:500; }
+  input, select, textarea {
+    background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+    color:var(--text); font-family:'Exo 2',sans-serif; font-size:0.91rem;
+    padding:11px 14px; outline:none; transition:border-color 0.2s,box-shadow 0.2s; width:100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(232,160,32,0.1); }
+  input::placeholder, textarea::placeholder { color:var(--text-muted); }
+  select option { background:var(--surface2); }
+  textarea { resize:vertical; min-height:95px; }
+  .submit-btn {
+    width:100%; margin-top:24px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#000;
+    font-family:'Rajdhani',sans-serif; font-size:1rem; font-weight:700;
+    letter-spacing:2px; text-transform:uppercase; padding:13px;
+    border:none; border-radius:10px; cursor:pointer; transition:all 0.25s;
+    box-shadow:0 4px 20px rgba(232,160,32,0.3);
+  }
+  .submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(232,160,32,0.45); }
+  .submit-btn.leader-submit { background:linear-gradient(135deg,#a855f7,#ec4899); box-shadow:0 4px 20px rgba(168,85,247,0.3); }
+  .submit-btn.leader-submit:hover { box-shadow:0 8px 28px rgba(168,85,247,0.45); }
+  .success-msg { display:none; text-align:center; padding:40px 20px; }
+  .success-msg .icon { font-size:3rem; margin-bottom:14px; }
+  .success-msg h3 { font-family:'Rajdhani',sans-serif; font-size:1.5rem; color:var(--green); margin-bottom:8px; }
+  .success-msg p { color:var(--text-dim); font-size:0.9rem; }
+
+  /* ADMIN BTN */
+  .admin-btn {
+    position:fixed; bottom:28px; right:28px; z-index:200;
+    width:56px; height:56px;
+    background:linear-gradient(135deg,#1a1c26,#22253a);
+    border:1px solid var(--accent); border-radius:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:1.4rem;
+    box-shadow:0 0 20px rgba(232,160,32,0.3),0 4px 16px rgba(0,0,0,0.5);
+    transition:all 0.25s; color:var(--accent);
+  }
+  .admin-btn:hover { transform:scale(1.1); box-shadow:0 0 30px rgba(232,160,32,0.5),0 4px 20px rgba(0,0,0,0.6); }
+  .admin-btn .badge { position:absolute; top:-6px; right:-6px; background:var(--red); color:#fff; font-size:0.6rem; font-weight:700; width:18px; height:18px; border-radius:50%; display:none; align-items:center; justify-content:center; border:2px solid var(--bg); }
+
+  /* LOGIN OVERLAY */
+  .login-overlay {
+    display:none; position:fixed; inset:0; z-index:500;
+    background:rgba(0,0,0,0.85); backdrop-filter:blur(8px);
+    align-items:center; justify-content:center;
+  }
+  .login-overlay.show { display:flex; animation:fadeIn 0.2s; }
+  .login-box {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:36px 32px; width:340px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.6);
+    position:relative;
+  }
+  .login-title { font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:var(--accent); letter-spacing:1px; margin-bottom:6px; text-align:center; }
+  .login-sub { font-size:0.78rem; color:var(--text-muted); text-align:center; margin-bottom:24px; letter-spacing:1px; }
+  .login-field { display:flex; flex-direction:column; gap:7px; margin-bottom:14px; }
+  .login-err { display:none; font-size:0.78rem; color:var(--red); text-align:center; padding:8px; background:rgba(192,57,43,0.1); border-radius:6px; margin-bottom:10px; }
+  .login-btn {
+    width:100%; padding:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#000;
+    font-family:'Rajdhani',sans-serif; font-size:0.95rem; font-weight:700;
+    letter-spacing:2px; text-transform:uppercase;
+    border:none; border-radius:8px; cursor:pointer; transition:all 0.2s;
+  }
+  .login-btn:hover { box-shadow:0 4px 16px rgba(232,160,32,0.4); }
+  .login-cancel { display:block; text-align:center; margin-top:12px; font-size:0.78rem; color:var(--text-muted); cursor:pointer; transition:color 0.2s; }
+  .login-cancel:hover { color:var(--text-dim); }
+
+  /* PANEL */
+  .overlay { display:none; position:fixed; inset:0; z-index:300; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px); animation:fadeIn 0.2s; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .admin-panel {
+    position:fixed; top:0; right:0; bottom:0; width:min(620px,100vw);
+    background:var(--surface); border-left:1px solid var(--border);
+    z-index:400; display:flex; flex-direction:column;
+    transform:translateX(100%); transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    box-shadow:-20px 0 60px rgba(0,0,0,0.5);
+  }
+  .admin-panel.open { transform:translateX(0); }
+  .panel-header { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--surface2); flex-shrink:0; }
+  .panel-title { font-family:'Rajdhani',sans-serif; font-size:1.15rem; font-weight:700; letter-spacing:1px; color:var(--accent); display:flex; align-items:center; gap:10px; }
+  .panel-close { background:none; border:none; color:var(--text-dim); font-size:1.2rem; cursor:pointer; transition:color 0.2s; padding:4px 8px; }
+  .panel-close:hover { color:var(--text); }
+  .panel-logout { font-size:0.72rem; color:var(--text-muted); letter-spacing:1px; cursor:pointer; padding:5px 10px; border:1px solid var(--border); border-radius:6px; background:none; transition:all 0.15s; }
+  .panel-logout:hover { color:var(--red); border-color:rgba(192,57,43,0.4); }
+
+  .panel-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:14px 18px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .stat-box { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:10px; text-align:center; }
+  .stat-val { font-family:'Rajdhani',sans-serif; font-size:1.5rem; font-weight:700; }
+  .stat-val.gold { color:var(--accent); }
+  .stat-val.green { color:var(--green); }
+  .stat-val.red { color:var(--red); }
+  .stat-val.purple { color:var(--purple); }
+  .stat-lbl { font-size:0.65rem; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; margin-top:2px; }
+
+  /* TYPE FILTER */
+  .panel-type-tabs { display:flex; gap:8px; padding:12px 18px 0; flex-shrink:0; }
+  .type-tab { font-size:0.78rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; padding:7px 16px; border-radius:8px; cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text-dim); transition:all 0.15s; }
+  .type-tab.active { border-color:var(--accent); color:var(--accent); background:rgba(232,160,32,0.08); }
+  .type-tab.leader-type.active { border-color:var(--purple); color:var(--purple); background:rgba(142,68,173,0.08); }
+
+  .panel-filters { display:flex; gap:8px; padding:10px 18px 12px; flex-shrink:0; border-bottom:1px solid var(--border); }
+  .filter-btn { background:var(--surface2); border:1px solid var(--border); color:var(--text-dim); font-family:'Exo 2',sans-serif; font-size:0.76rem; padding:5px 13px; border-radius:6px; cursor:pointer; transition:all 0.15s; letter-spacing:0.5px; }
+  .filter-btn.active, .filter-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(232,160,32,0.08); }
+
+  .apps-list { flex:1; overflow-y:auto; padding:12px 18px; display:flex; flex-direction:column; gap:10px; }
+  .apps-list::-webkit-scrollbar { width:5px; }
+  .apps-list::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+  .app-card { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px; transition:border-color 0.2s; }
+  .app-card:hover { border-color:rgba(232,160,32,0.2); }
+  .app-card.leader-card:hover { border-color:rgba(142,68,173,0.2); }
+  .app-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:10px; }
+  .app-nick { font-family:'Rajdhani',sans-serif; font-size:1rem; font-weight:700; color:var(--accent); letter-spacing:0.5px; }
+  .app-nick.leader-nick { color:#a855f7; }
+  .app-type-lbl { font-size:0.65rem; color:var(--text-muted); margin-top:2px; letter-spacing:1px; text-transform:uppercase; }
+  .status-badge { font-size:0.67rem; font-weight:700; padding:3px 10px; border-radius:20px; letter-spacing:1px; text-transform:uppercase; white-space:nowrap; }
+  .status-badge.pending { background:rgba(232,160,32,0.12); color:var(--accent); border:1px solid rgba(232,160,32,0.3); }
+  .status-badge.approved { background:rgba(39,174,96,0.12); color:var(--green); border:1px solid rgba(39,174,96,0.3); }
+  .status-badge.rejected { background:rgba(192,57,43,0.12); color:var(--red); border:1px solid rgba(192,57,43,0.3); }
+
+  .app-fields { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:10px; }
+  .app-field { font-size:0.77rem; }
+  .app-field span { color:var(--text-dim); }
+  .app-field strong { color:var(--text); }
+  .app-reason { font-size:0.79rem; color:var(--text-dim); background:rgba(255,255,255,0.02); border-left:2px solid var(--border); padding:7px 11px; border-radius:0 6px 6px 0; margin-bottom:10px; line-height:1.5; }
+  .app-actions { display:flex; gap:7px; flex-wrap:wrap; }
+  .act-btn { flex:1; min-width:80px; padding:6px 10px; border-radius:7px; font-family:'Exo 2',sans-serif; font-size:0.76rem; font-weight:600; cursor:pointer; transition:all 0.15s; border:1px solid; letter-spacing:0.5px; }
+  .act-approve { background:rgba(39,174,96,0.1); color:var(--green); border-color:rgba(39,174,96,0.3); }
+  .act-approve:hover { background:rgba(39,174,96,0.2); }
+  .act-reject { background:rgba(192,57,43,0.1); color:var(--red); border-color:rgba(192,57,43,0.3); }
+  .act-reject:hover { background:rgba(192,57,43,0.2); }
+  .act-return { background:rgba(41,128,185,0.1); color:var(--blue); border-color:rgba(41,128,185,0.3); }
+  .act-return:hover { background:rgba(41,128,185,0.2); }
+  .act-delete { background:rgba(192,57,43,0.06); color:#e74c3c; border-color:rgba(192,57,43,0.2); }
+  .act-delete:hover { background:rgba(192,57,43,0.18); }
+  .app-date { font-size:0.68rem; color:var(--text-muted); margin-top:8px; }
+  .empty-state { text-align:center; padding:40px; color:var(--text-muted); font-size:0.88rem; }
+
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+
+  @media(max-width:600px){
+    .form-card{padding:22px 16px}
+    .form-grid{grid-template-columns:1fr}
+    .panel-stats{grid-template-columns:repeat(2,1fr)}
+    .tabs-nav{flex-direction:column;align-items:center}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">A</div>
+    Arizona RP <span class="logo-sub">DORK</span>
+  </div>
+  <div class="server-status">
+    <div class="dot"></div>
+    ONLINE · 5 214 игроков
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs-nav">
+  <button class="tab-btn active" onclick="switchTab('admin',this)">🛡 Заявка на Администратора</button>
+  <button class="tab-btn leader-tab" onclick="switchTab('leader',this)">👑 Заявка на Лидера</button>
+</div>
+
+<!-- ======= ADMIN TAB ======= -->
+<div class="tab-content active" id="tab-admin">
+  <section class="hero">
+    <div class="hero-tag">Набор персонала</div>
+    <h1>Стань <span class="g1">Администратором</span><br>Arizona RP Dork</h1>
+    <p>Помогай игрокам, следи за порядком и стань частью команды сервера.</p>
+  </section>
+
+  <div class="requirements">
+    <div class="req-card"><div class="req-icon">🎙</div><div class="req-text"><strong>Иметь микрофон</strong>Обязательное требование</div></div>
+    <div class="req-card"><div class="req-icon">🛡</div><div class="req-text"><strong>Опыт роли админа</strong>На других серверах</div></div>
+    <div class="req-card"><div class="req-icon">📅</div><div class="req-text"><strong>Возраст от 14 лет</strong>Обязательное требование</div></div>
+    <div class="req-card"><div class="req-icon">😊</div><div class="req-text"><strong>Быть адекватным</strong>Уважение к игрокам</div></div>
+  </div>
+
+  <section class="form-section">
+    <div class="form-card">
+      <div class="form-title">Анкета на администратора</div>
+      <div id="adminFormContent">
+        <div class="form-grid">
+          <div class="field">
+            <label>Ваше реальное имя</label>
+            <input type="text" id="a_realname" placeholder="Иван Петров">
+          </div>
+          <div class="field">
+            <label>Ник в игре</label>
+            <input type="text" id="a_nick" placeholder="Ваш никнейм">
+          </div>
+          <div class="field">
+            <label>Ваш возраст</label>
+            <input type="number" id="a_age" placeholder="18" min="14" max="60">
+          </div>
+          <div class="field">
+            <label>На какую должность</label>
+            <input type="text" id="a_position" placeholder="Напишите желаемую должность">
+          </div>
+          <div class="field form-full">
+            <label>Почему хотите именно на эту должность?</label>
+            <textarea id="a_reason" placeholder="Расскажите подробно — почему именно эта должность, что вы принесёте команде..."></textarea>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="submitAdmin()">⚡ Отправить заявку</button>
+      </div>
+      <div class="success-msg" id="adminSuccess">
+        <div class="icon">✅</div>
+        <h3>Заявка отправлена!</h3>
+        <p>Ваша анкета принята и будет рассмотрена в течение 3–5 дней.<br>Ожидайте ответа.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======= LEADER TAB ======= -->
+<div class="tab-content" id="tab-leader">
+  <section class="hero">
+    <div class="hero-tag leader">Лидерский состав</div>
+    <h1>Стань <span class="g2">Лидером</span><br>Arizona RP Dork</h1>
+    <p>Возглавь фракцию, управляй командой и веди свою организацию к вершине.</p>
+  </section>
+
+  <div class="requirements">
+    <div class="req-card"><div class="req-icon">🎙</div><div class="req-text"><strong>Иметь микрофон</strong>Обязательное требование</div></div>
+    <div class="req-card"><div class="req-icon">👑</div><div class="req-text"><strong>Опыт роли лидера</strong>На других серверах</div></div>
+    <div class="req-card"><div class="req-icon">📅</div><div class="req-text"><strong>Возраст от 14 лет</strong>Обязательное требование</div></div>
+    <div class="req-card"><div class="req-icon">😊</div><div class="req-text"><strong>Быть адекватным</strong>Уважение к игрокам</div></div>
+  </div>
+
+  <section class="form-section">
+    <div class="form-card">
+      <div class="form-title leader">Анкета на лидера фракции</div>
+      <div id="leaderFormContent">
+        <div class="form-grid">
+          <div class="field">
+            <label>Ваше реальное имя</label>
+            <input type="text" id="l_realname" placeholder="Иван Петров">
+          </div>
+          <div class="field">
+            <label>Ник в игре</label>
+            <input type="text" id="l_nick" placeholder="Ваш никнейм">
+          </div>
+          <div class="field">
+            <label>Ваш возраст</label>
+            <input type="number" id="l_age" placeholder="20" min="14" max="60">
+          </div>
+          <div class="field">
+            <label>На какую должность / фракцию</label>
+            <input type="text" id="l_position" placeholder="Напишите желаемую должность или фракцию">
+          </div>
+          <div class="field form-full">
+            <label>Почему хотите именно на эту должность?</label>
+            <textarea id="l_reason" placeholder="Объясните почему именно эта фракция, ваши планы развития, опыт управления..."></textarea>
+          </div>
+        </div>
+        <button class="submit-btn leader-submit" onclick="submitLeader()">👑 Отправить заявку</button>
+      </div>
+      <div class="success-msg" id="leaderSuccess">
+        <div class="icon">👑</div>
+        <h3>Заявка на лидера отправлена!</h3>
+        <p>Ваша анкета принята и будет рассмотрена командой.<br>Ожидайте ответа.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ADMIN BTN -->
+<button class="admin-btn" onclick="openLogin()" title="Панель администратора">
+  🛡
+  <div class="badge" id="badge"></div>
+</button>
+
+<!-- LOGIN -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-title">🛡 Вход в панель</div>
+    <div class="login-sub">ARIZONA RP DORK · ADMIN PANEL</div>
+    <div class="login-err" id="loginErr">Неверный логин или пароль</div>
+    <div class="login-field">
+      <label>Логин</label>
+      <input type="text" id="loginUser" placeholder="admin" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label>Пароль</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Войти</button>
+    <span class="login-cancel" onclick="closeLogin()">Отмена</span>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+
+<!-- ADMIN PANEL -->
+<aside class="admin-panel" id="adminPanel">
+  <div class="panel-header">
+    <div class="panel-title">🛡 Панель администратора</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="panel-logout" onclick="logout()">Выйти</button>
+      <button class="panel-close" onclick="closePanel()">✕</button>
+    </div>
+  </div>
+
+  <div class="panel-stats">
+    <div class="stat-box"><div class="stat-val gold" id="statTotal">0</div><div class="stat-lbl">Всего</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:#e8a020" id="statPending">0</div><div class="stat-lbl">Ожидают</div></div>
+    <div class="stat-box"><div class="stat-val green" id="statApproved">0</div><div class="stat-lbl">Одобрено</div></div>
+    <div class="stat-box"><div class="stat-val red" id="statRejected">0</div><div class="stat-lbl">Отклонено</div></div>
+  </div>
+
+  <div class="panel-type-tabs">
+    <button class="type-tab active" onclick="setTypeFilter('all',this)">Все</button>
+    <button class="type-tab" onclick="setTypeFilter('admin',this)">🛡 Админ</button>
+    <button class="type-tab leader-type" onclick="setTypeFilter('leader',this)">👑 Лидер</button>
+  </div>
+
+  <div class="panel-filters">
+    <button class="filter-btn active" onclick="setStatusFilter('all',this)">Все</button>
+    <button class="filter-btn" onclick="setStatusFilter('pending',this)">Ожидают</button>
+    <button class="filter-btn" onclick="setStatusFilter('approved',this)">Одобрены</button>
+    <button class="filter-btn" onclick="setStatusFilter('rejected',this)">Отклонены</button>
+  </div>
+
+  <div class="apps-list" id="appsList"></div>
+</aside>
+
+<script>
+// ─── Credentials ──────────────────────────────
+const ADMIN_LOGIN = 'admin';
+const ADMIN_PASS  = 'arizona123';
+let isLoggedIn = false;
+
+// ─── Storage ──────────────────────────────────
+function loadApps(){ try{return JSON.parse(localStorage.getItem('azrpd_apps')||'[]')}catch{return[]} }
+function saveApps(a){ localStorage.setItem('azrpd_apps', JSON.stringify(a)); }
+
+// Seed demo data
+(function(){
+  let apps = loadApps();
+  if(!apps.length){
+    const now = d => d;
+    apps = [
+      {id:1,type:'admin',realname:'Иван Петров',nick:'IvanP_',age:22,position:'Администратор 1 уровня',reason:'Хочу помогать игрокам и следить за порядком. Знаю правила сервера.',status:'pending',date:'28.05.2025 12:30'},
+      {id:2,type:'admin',realname:'Алия Нурова',nick:'Aliya_N',age:19,position:'Стажёр (Junior Admin)',reason:'Активный игрок, готова обучаться и помогать.',status:'approved',date:'27.05.2025 18:45'},
+      {id:3,type:'leader',realname:'Дмитрий Смирнов',nick:'DmitrySmir',age:24,position:'Лидер Grove Street Families',reason:'Хочу возглавить фракцию и развить её. Большой опыт в РП.',status:'pending',date:'28.05.2025 09:11'},
+      {id:4,type:'leader',realname:'Сабина Жакова',nick:'SabinaJ',age:21,position:'Лидер Los Santos Police Department',reason:'Опытный игрок, была заместителем лидера LSPD 3 месяца.',status:'rejected',date:'26.05.2025 20:00'},
+    ];
+    saveApps(apps);
+  }
+  updateBadge();
+})();
+
+// ─── Tabs ──────────────────────────────────────
+function switchTab(name, btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─── Submit Admin ──────────────────────────────
+function submitAdmin(){
+  const realname = document.getElementById('a_realname').value.trim();
+  const nick     = document.getElementById('a_nick').value.trim();
+  const age      = document.getElementById('a_age').value;
+  const position = document.getElementById('a_position').value;
+  const reason   = document.getElementById('a_reason').value.trim();
+  if(!realname||!nick||!age||!position||!reason){ alert('Заполните все поля!'); return; }
+  const apps = loadApps();
+  apps.unshift({id:Date.now(),type:'admin',realname,nick,age,position,reason,status:'pending',date:dateNow()});
+  saveApps(apps); updateBadge();
+  document.getElementById('adminFormContent').style.display='none';
+  document.getElementById('adminSuccess').style.display='block';
+}
+
+// ─── Submit Leader ─────────────────────────────
+function submitLeader(){
+  const realname = document.getElementById('l_realname').value.trim();
+  const nick     = document.getElementById('l_nick').value.trim();
+  const age      = document.getElementById('l_age').value;
+  const position = document.getElementById('l_position').value;
+  const reason   = document.getElementById('l_reason').value.trim();
+  if(!realname||!nick||!age||!position||!reason){ alert('Заполните все поля!'); return; }
+  const apps = loadApps();
+  apps.unshift({id:Date.now(),type:'leader',realname,nick,age,position,reason,status:'pending',date:dateNow()});
+  saveApps(apps); updateBadge();
+  document.getElementById('leaderFormContent').style.display='none';
+  document.getElementById('leaderSuccess').style.display='block';
+}
+
+// ─── Login ─────────────────────────────────────
+function openLogin(){
+  document.getElementById('loginOverlay').classList.add('show');
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').style.display='none';
+  setTimeout(()=>document.getElementById('loginUser').focus(),100);
+}
+function closeLogin(){
+  document.getElementById('loginOverlay').classList.remove('show');
+}
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u===ADMIN_LOGIN && p===ADMIN_PASS){
+    isLoggedIn=true;
+    closeLogin();
+    openPanel();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+    document.getElementById('loginPass').value='';
+    document.getElementById('loginPass').focus();
+  }
+}
+function logout(){
+  isLoggedIn=false; closePanel();
+}
+
+// ─── Panel ─────────────────────────────────────
+let currentType='all', currentStatus='all';
+
+function openPanel(){
+  if(!isLoggedIn){ openLogin(); return; }
+  document.getElementById('overlay').style.display='block';
+  document.getElementById('adminPanel').classList.add('open');
+  render();
+}
+function closePanel(){
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('adminPanel').classList.remove('open');
+}
+
+function setTypeFilter(f,btn){
+  currentType=f;
+  document.querySelectorAll('.type-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+function setStatusFilter(f,btn){
+  currentStatus=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+
+function render(){
+  let apps = loadApps();
+  document.getElementById('statTotal').textContent    = apps.length;
+  document.getElementById('statPending').textContent  = apps.filter(a=>a.status==='pending').length;
+  document.getElementById('statApproved').textContent = apps.filter(a=>a.status==='approved').length;
+  document.getElementById('statRejected').textContent = apps.filter(a=>a.status==='rejected').length;
+
+  if(currentType!=='all')   apps=apps.filter(a=>a.type===currentType);
+  if(currentStatus!=='all') apps=apps.filter(a=>a.status===currentStatus);
+
+  const list = document.getElementById('appsList');
+  if(!apps.length){ list.innerHTML='<div class="empty-state">📭 Заявок не найдено</div>'; return; }
+
+  list.innerHTML = apps.map(a=>`
+    <div class="app-card ${a.type==='leader'?'leader-card':''}" id="card-${a.id}">
+      <div class="app-top">
+        <div>
+          <div class="app-nick ${a.type==='leader'?'leader-nick':''}">${esc(a.nick)}</div>
+          <div class="app-type-lbl">${a.type==='admin'?'🛡 Администратор':'👑 Лидер'} · ${esc(a.realname)}</div>
+        </div>
+        <div class="status-badge ${a.status}">${{pending:'⏳ Ожидает',approved:'✅ Одобрено',rejected:'❌ Отклонено'}[a.status]}</div>
+      </div>
+      <div class="app-fields">
+        <div class="app-field"><span>Возраст: </span><strong>${esc(a.age)}</strong></div>
+        <div class="app-field"><span>Должность: </span><strong>${esc(a.position)}</strong></div>
+      </div>
+      <div class="app-reason">${esc(a.reason)}</div>
+      <div class="app-actions">
+        ${a.status==='pending'
+          ? `<button class="act-btn act-approve" onclick="setStatus(${a.id},'approved')">✅ Одобрить</button>
+             <button class="act-btn act-reject"  onclick="setStatus(${a.id},'rejected')">❌ Отклонить</button>`
+          : `<button class="act-btn act-return"  onclick="setStatus(${a.id},'pending')">↩ Вернуть</button>`}
+        <button class="act-btn act-delete" onclick="deleteApp(${a.id})">🗑 Удалить</button>
+      </div>
+      <div class="app-date">📅 ${esc(a.date)}</div>
+    </div>
+  `).join('');
+}
+
+function setStatus(id,status){
+  const apps=loadApps();
+  const a=apps.find(x=>x.id===id);
+  if(a){a.status=status;saveApps(apps);}
+  updateBadge(); render();
+}
+
+function deleteApp(id){
+  if(!confirm('Удалить эту заявку?')) return;
+  let apps=loadApps();
+  apps=apps.filter(a=>a.id!==id);
+  saveApps(apps); updateBadge(); render();
+}
+
+function updateBadge(){
+  const n=loadApps().filter(a=>a.status==='pending').length;
+  const b=document.getElementById('badge');
+  b.textContent=n; b.style.display=n>0?'flex':'none';
+}
+
+function dateNow(){
+  const n=new Date();
+  return n.toLocaleDateString('ru-RU')+' '+n.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>
